@@ -7,9 +7,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A small static site of learning games for one kid (early elementary), served from GitHub
 Pages. No build step, no dependencies, no tests, no framework. `index.html` at the root is the
 menu; each game is a single `games/<name>/index.html` holding its own CSS, SVG/emoji art and JS
-in one `<script>` IIFE, on top of four shared files in `shared/`. The one game with extra files
-is silly-stories, which keeps its story DSL in `games/silly-stories/stories.js` and one story
-per file in `games/silly-stories/stories/`. `games/_template/` is not a game — it is the
+in one `<script>` IIFE, on top of four shared files in `shared/`. Two games have extra files:
+silly-stories keeps its story DSL in `games/silly-stories/stories.js` and one story per file in
+`games/silly-stories/stories/`, and mech-pilot keeps its word list in `games/mech-pilot/words.js`. `games/_template/` is not a game — it is the
 skeleton you copy to start one; `docs/adding-a-game.md` is its reference.
 
 **What is shared and what is copied is a deliberate line: share what must stay identical
@@ -69,7 +69,8 @@ memory so a game still plays through a session when storage is blocked; `Kit.sto
 whether it's really saving, and the panel tells the parent when it isn't.
 
 One key per game: `deepdive-progress`, `lettertrain:v1`, `coinshop:v1`, `sillystories:v1`,
-`robotfactory:v1`, `mathracers:v1`, `wordtrain:v1`.
+`robotfactory:v1`, `mathracers:v1`, `wordtrain:v1`, `mechpilot:v1`,
+`sightspeedway:v1`.
 Bump the suffix or migrate defensively (`Object.assign(freshState(), saved)`, backfilling new fields) — kids'
 progress should survive a code change.
 
@@ -100,6 +101,13 @@ but the contract is the same — no menus of levels, no score to chase, and it c
   to choose. Promote on 7-of-8 clean, demote on ≤2-of-6, with a separate number-size rung on
   5-of-6 / 2-of-6. Per-fact timing keys `4×5` and `5×4` together, since to a kid learning them
   they are one fact — the same grid turned sideways.
+- **mech-pilot** — touch typing, keyboard required. Per *key*: the last 20 attempts (hit/miss +
+  ms) give a mastery score, 80% first-try accuracy + 20% speed (full at ≤1.5 s median). Weighted
+  picks favour low-mastery keys, decayed 2 points per day unpractised. Twelve `SECTIONS` of keys;
+  the next unlocks when 85% of unlocked keys are 80+, none under 60, 20 tries each, *and* he beats
+  a Sector Boss at 85%. The way down is repair mode: three keys under 60 pauses new keys until
+  they recover. Every mission starts by holding the 8 home keys (falls back to F+J+space when the
+  keyboard can't register 8 at once — tested on first run, stored as `rollover`).
 
 - **word-train** — letter-train's yard and train, but for reading short-vowel words. Three
   kinds of question, mixed: hear a word and find it, read a word and find its picture, see a
@@ -120,6 +128,19 @@ but the contract is the same — no menus of levels, no score to chase, and it c
   by 35%+ slows it) so he wins some and loses some. `TAU`/`BOOST`/`DIST` are tuned by
   simulation so a ~3s-per-answer pace finishes in about 15 answers; `RIVAL_PACE` is the
   answer pace that ties each rival time, from the same simulation — retune both together.
+
+- **sight-speedway** — word-train's three kinds of question, aimed at *speed* instead of
+  look-alike letters: he can already sound words out, and this is the step to reading them
+  at a glance. Only a small working set is new at once (Auto: 2, dropping to 1 while he's
+  missing a lot); new words come round ~60–75% of turns with known ones between. Words come
+  in from `MAIN` in order (short-vowel words mixed with common and tricky words), with the
+  `PAIRS` list (sh/ch/th/ck, then blends) held back until the parent turns it on. A word is
+  known when 4 of its last 5 *test* questions were right and under `fastMs` (default 2.5s).
+  The test is reading it to find its picture, or hearing it if it has no picture. Its car then
+  goes in the garage. The way down: 2 of the last 3 wrong or slow sends it back to practice
+  ("pit stop"), and it takes a working-set slot, so no new words come in until old ones
+  recover. On hear questions the clock starts when the voice finishes. A race is 15 answers
+  and only moves forward: fast answers go turbo, and nothing crashes.
 
 When adding progression: require a *window* of evidence (not one right answer), include a
 demotion path, and celebrate a promotion with an overlay that explains the new rule in the

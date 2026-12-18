@@ -119,6 +119,13 @@ header p{
 .words .go{color:#2F5D8C}
 .words .tag{background:#E3ECF5;color:#2F5D8C}
 
+.speed .art{background:linear-gradient(#BFE7FA 0%, #E6F6FD 52%, #5DB44B 52%, #3F8E36 70%, #3C4250 70%, #3C4250 100%)}
+.speed .go{color:#6A3FCB}
+.speed .tag{background:#EEE7FB;color:#5A32B5}
+.mech .art{background:radial-gradient(90% 80% at 50% 0%, #1B2F52 0%, #0E1A2E 55%, #070E1B 100%)}
+.mech .go{color:#1478A8}
+.mech .tag{background:#E0F4FC;color:#126C96}
+
 footer{
   margin-top:clamp(28px,5vw,44px);text-align:center;
   font-size:13.5px;line-height:1.6;color:var(--muted);
@@ -265,6 +272,53 @@ footer p{margin:0 auto;max-width:52ch}
           <div class="tags">
             <span class="tag">Sounding out words</span>
             <span class="tag">Short vowels</span>
+          </div>
+        </div>
+      </a>
+    </li>
+
+    <li>
+      <a class="card speed" href="games/sight-speedway/">
+        <div class="art">
+          <svg viewBox="0 0 320 180" role="img" aria-label="Two cars with the words the and bus on them, and a purple race car zooming toward a checkered flag">
+            <g font-family="Andika, Verdana, sans-serif" font-size="24" font-weight="700" text-anchor="middle">
+              <rect x="40" y="40" width="100" height="56" rx="10" fill="#E0413A" stroke="#1F2233" stroke-width="3"/>
+              <rect x="48" y="48" width="78" height="36" rx="6" fill="#FFFBF2"/>
+              <text x="87" y="74" fill="#1F2233">the</text>
+              <rect x="36" y="32" width="34" height="7" rx="3" fill="#1F2233"/>
+              <circle cx="62" cy="98" r="10" fill="#1F2233"/><circle cx="118" cy="98" r="10" fill="#1F2233"/>
+              <rect x="172" y="40" width="100" height="56" rx="10" fill="#2F7BD6" stroke="#1F2233" stroke-width="3"/>
+              <rect x="180" y="48" width="78" height="36" rx="6" fill="#FFFBF2"/>
+              <text x="219" y="74" fill="#1F2233">bus</text>
+              <rect x="168" y="32" width="34" height="7" rx="3" fill="#1F2233"/>
+              <circle cx="194" cy="98" r="10" fill="#1F2233"/><circle cx="250" cy="98" r="10" fill="#1F2233"/>
+            </g>
+            <path d="M0 152 H320" stroke="#FFFFFF" stroke-width="3" stroke-dasharray="22 24" opacity=".75"/>
+            <g transform="translate(286 126)">
+              <rect width="12" height="54" fill="#FFFFFF"/>
+              <path d="M0 0h6v6H0zM6 6h6v6H6zM0 12h6v6H0zM6 18h6v6H6zM0 24h6v6H0zM6 30h6v6H6zM0 36h6v6H0zM6 42h6v6H6zM0 48h6v6H0z" fill="#111"/>
+            </g>
+            <g transform="translate(150 134)">
+              <path d="M5 25 L-22 21 L-9 28 L-23 34 L5 32 Z" fill="#FFC247" stroke="#E8541E" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M12 23 L15 7" stroke="#1D232E" stroke-width="3"/>
+              <rect x="2" y="2" width="24" height="6" rx="2" fill="#FFC83D" stroke="#1D232E" stroke-width="2"/>
+              <path d="M4 36 L6 22 L40 20 L52 12 L67 12 L73 20 L104 27 L119 31 L119 37 L4 37 Z" fill="#6A3FCB" stroke="#1D232E" stroke-width="2.5" stroke-linejoin="round"/>
+              <circle cx="60" cy="13" r="6.5" fill="#FFC83D" stroke="#1D232E" stroke-width="2"/>
+              <circle cx="22" cy="33" r="12" fill="#15181D"/><circle cx="22" cy="33" r="6" fill="#A3ADB9"/>
+              <circle cx="106" cy="38" r="8" fill="#15181D"/><circle cx="106" cy="38" r="4" fill="#A3ADB9"/>
+            </g>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h2>Sight Speedway</h2>
+          <p>Two new words at a time, over and over, until he reads them at a glance.
+             Read fast and the car goes turbo, and every word he knows gets a car in his garage.</p>
+          <span class="go">Start your engine
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h10M8 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <div class="tags">
+            <span class="tag">Sight words</span>
+            <span class="tag">Reading speed</span>
           </div>
         </div>
       </a>
@@ -479,6 +533,62 @@ footer p{margin:0 auto;max-width:52ch}
           <div class="tags">
             <span class="tag">Quick math facts</span>
             <span class="tag">Adding and taking away</span>
+          </div>
+        </div>
+      </a>
+    </li>
+
+    <li>
+      <a class="card mech" href="games/mech-pilot/">
+        <div class="art">
+          <svg viewBox="0 0 320 180" role="img" aria-label="A mech standing above a row of glowing home-row keys">
+            <circle cx="40" cy="30" r="1.6" fill="#fff" opacity=".7"/>
+            <circle cx="282" cy="22" r="1.4" fill="#fff" opacity=".6"/>
+            <circle cx="250" cy="70" r="1.2" fill="#fff" opacity=".5"/>
+            <circle cx="70" cy="80" r="1.2" fill="#fff" opacity=".5"/>
+            <g transform="translate(120 10) scale(.42)">
+              <rect x="82" y="160" width="14" height="44" rx="5" fill="#4A5A70"/>
+              <rect x="104" y="160" width="14" height="44" rx="5" fill="#4A5A70"/>
+              <rect x="76" y="200" width="26" height="16" rx="5" fill="#2FB7C9"/>
+              <rect x="98" y="200" width="26" height="16" rx="5" fill="#2FB7C9"/>
+              <path d="M80 217 l9 16 l9 -16 z M102 217 l9 16 l9 -16 z" fill="#FF7A3D"/>
+              <rect x="78" y="146" width="44" height="20" rx="7" fill="#2FB7C9"/>
+              <rect x="44" y="86" width="16" height="34" rx="7" fill="#4A5A70"/>
+              <rect x="140" y="86" width="16" height="34" rx="7" fill="#4A5A70"/>
+              <rect x="42" y="116" width="20" height="30" rx="8" fill="#2FB7C9"/>
+              <rect x="138" y="116" width="20" height="30" rx="8" fill="#2FB7C9"/>
+              <rect x="66" y="72" width="68" height="80" rx="16" fill="#2FB7C9"/>
+              <circle cx="60" cy="82" r="11" fill="#2FB7C9"/>
+              <circle cx="140" cy="82" r="11" fill="#2FB7C9"/>
+              <circle cx="100" cy="104" r="14" fill="#39D0FF" stroke="#0A1424" stroke-width="2"/>
+              <circle cx="100" cy="104" r="6" fill="#fff"/>
+              <rect x="80" y="36" width="40" height="30" rx="11" fill="#2FB7C9"/>
+              <rect x="86" y="45" width="28" height="11" rx="5" fill="#FF5C7A"/>
+              <path d="M112 37 L116 14" stroke="#C9D6E6" stroke-width="3"/>
+              <circle cx="116" cy="12" r="4" fill="#FFD43B"/>
+            </g>
+            <g font-family="Fredoka, Verdana, sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#0A1424">
+              <rect x="22"  y="126" width="28" height="28" rx="6" fill="#FF6B9A"/><text x="36"  y="146">A</text>
+              <rect x="54"  y="126" width="28" height="28" rx="6" fill="#FFA94D"/><text x="68"  y="146">S</text>
+              <rect x="86"  y="126" width="28" height="28" rx="6" fill="#FFE066"/><text x="100" y="146">D</text>
+              <rect x="118" y="126" width="28" height="28" rx="6" fill="#69DB7C"/><text x="132" y="146">F</text>
+              <rect x="174" y="126" width="28" height="28" rx="6" fill="#69DB7C"/><text x="188" y="146">J</text>
+              <rect x="206" y="126" width="28" height="28" rx="6" fill="#FFE066"/><text x="220" y="146">K</text>
+              <rect x="238" y="126" width="28" height="28" rx="6" fill="#FFA94D"/><text x="252" y="146">L</text>
+              <rect x="270" y="126" width="28" height="28" rx="6" fill="#FF6B9A"/><text x="284" y="146">;</text>
+            </g>
+          </svg>
+        </div>
+        <div class="card-body">
+          <h2>Mech Pilot Academy</h2>
+          <p>Fingers on the docking position. Learn the keyboard one group of keys at a
+             time, and every group powers up a new part of your mech.</p>
+          <span class="go">Power up
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h10M8 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <div class="tags">
+            <span class="tag">Touch typing</span>
+            <span class="tag">Spelling</span>
           </div>
         </div>
       </a>

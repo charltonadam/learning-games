@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sight Speedway</title>
+<meta name="description" content="A few words at a time, over and over, until he reads them at a glance.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127950;</text></svg>">
+<script src="../../shared/storage.js"></script>
+<script src="../../shared/kit.js"></script>
+<script src="../../shared/grownups.js"></script>
+<link rel="stylesheet" href="../../shared/kit.css">
+<style>
+  /* Andika is SIL's typeface for beginning readers: a single-storey "a" and
+     "g", the shapes he's taught to write. Falls back cleanly off-line. */
+  @import url('https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap');
+
+  :root{
+    --sky:#BFE7FA;
+    --sky-2:#E6F6FD;
+    --grass:#5DB44B;
+    --grass-deep:#3F8E36;
+    --asphalt:#3C4250;
+    --ink:#1F2233;
+    --cream:#FFFBF2;
+    --accent:#6A3FCB;
+    --pop:#E0413A;
+    --gold:#FFC83D;
+    --font:'Andika','Avenir Next','Trebuchet MS',Verdana,sans-serif;
+
+    --kit-font:var(--font);
+    --kit-ink:var(--ink);
+    --kit-muted:rgba(31,34,51,.62);
+    --kit-paper:var(--cream);
+    --kit-line:var(--ink);
+    --kit-tile:rgba(31,34,51,.06);
+    --kit-accent:var(--accent);
+    --kit-accent-ink:var(--cream);
+    --kit-danger:var(--pop);
+    --kit-danger-ink:var(--cream);
+    --kit-scrim:rgba(31,34,51,.6);
+    --kit-focus:var(--gold);
+    --kit-radius:18px;
+  }
+
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;}
+  body{
+    font-family:var(--font);color:var(--ink);background:var(--asphalt);
+    overflow:hidden;touch-action:manipulation;
+  }
+  #app{
+    position:relative;height:100dvh;width:100%;
+    display:flex;flex-direction:column;
+    background:linear-gradient(var(--sky) 0%, var(--sky-2) 55%, var(--grass) 55%, var(--grass-deep) 100%);
+  }
+
+  /* grownups.js emits `btn`, `btn quiet ghost` and `btn danger`. */
+  .btn{
+    font-family:var(--font);font-size:1.05rem;font-weight:700;
+    color:var(--cream);background:var(--accent);
+    border:none;border-bottom:4px solid rgba(0,0,0,.28);
+    border-radius:14px;padding:.75em 1.4em;cursor:pointer;
+  }
+  .btn:active{transform:translateY(2px);border-bottom-width:2px;}
+  .btn.quiet,.btn.ghost{
+    background:transparent;color:var(--ink);
+    border:2px solid rgba(31,34,51,.35);border-bottom-width:2px;
+  }
+  .btn.danger{background:var(--pop);color:var(--cream);}
+  .btn:focus-visible,.car:focus-visible,#prompt:focus-visible,.gcar:focus-visible{outline:4px solid var(--gold);outline-offset:3px;}
+
+  /* ---------- top bar ---------- */
+  #bar{display:flex;align-items:center;gap:.45rem;padding:.6rem .8rem .2rem;flex:none;}
+  #bar a,#bar button.chip{
+    background:rgba(255,255,255,.7);border:2px solid rgba(31,34,51,.22);
+    color:var(--ink);border-radius:12px;padding:.4em .75em;
+    font-family:var(--font);font-size:.85rem;font-weight:700;
+    text-decoration:none;white-space:nowrap;cursor:pointer;
+  }
+  #bar #garageBtn{margin-left:auto;background:var(--gold);}
+
+  /* ---------- prompt ---------- */
+  #prompt{
+    flex:none;margin:.3rem auto 0;
+    background:var(--cream);border:3px solid var(--ink);border-radius:18px;
+    padding:.45em 1.1em;max-width:94vw;min-height:3.4em;
+    font-size:clamp(1.05rem,4vw,1.5rem);font-weight:700;
+    display:flex;align-items:center;gap:.6rem;
+    cursor:pointer;box-shadow:0 4px 0 rgba(31,34,51,.28);
+  }
+  #promptBig{font-size:clamp(2.4rem,9vw,3.8rem);line-height:1;color:var(--accent);letter-spacing:.04em;}
+  #promptBig.pic{letter-spacing:0;}
+  #speaker{width:1.8em;height:1.8em;flex:none;color:var(--accent);display:none;}
+  #prompt.hear #speaker{display:block;}
+  #prompt.hear #promptBig{display:none;}
+
+  /* ---------- the cars to choose from ---------- */
+  #yard{
+    flex:1;min-height:0;
+    display:flex;align-items:center;justify-content:center;align-content:center;
+    gap:clamp(10px,3vw,28px);
+    padding:.4rem clamp(8px,3vw,24px);
+    flex-wrap:wrap;
+  }
+  .car{
+    background:none;border:none;padding:0;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;
+    transition:transform .18s ease;font-family:var(--font);
+  }
+  .car:hover .body{filter:brightness(1.06);}
+  .car .body{
+    width:clamp(118px,26vw,340px);height:clamp(84px,min(18vw,24dvh),215px);
+    background:var(--c);border:4px solid var(--ink);
+    border-radius:14px 46px 12px 12px;
+    display:flex;align-items:center;justify-content:center;position:relative;
+    box-shadow:inset 0 -10px 0 rgba(0,0,0,.15);
+  }
+  .car .body::after{
+    content:"";position:absolute;left:7%;right:15%;top:12%;bottom:19%;
+    border-radius:9px;background:var(--cream);
+    box-shadow:inset 0 0 0 3px rgba(31,34,51,.2);
+  }
+  .car .wing{
+    position:absolute;left:-6px;top:-15px;width:32%;height:11px;
+    background:var(--ink);border-radius:4px;
+  }
+  .car .wing::after{
+    content:"";position:absolute;left:46%;top:9px;width:6px;height:10px;background:var(--ink);
+  }
+  .car .lamp{
+    position:absolute;right:-3px;top:44%;width:12px;height:14px;
+    background:var(--gold);border:3px solid var(--ink);border-radius:6px 9px 9px 6px;
+  }
+  .car .face{
+    position:relative;z-index:2;line-height:1;color:var(--ink);user-select:none;
+    font-size:clamp(1.9rem,min(6.6vw,9dvh),4.6rem);font-weight:700;letter-spacing:.03em;
+    margin:-6% 8% 0 0;
+  }
+  .car .face.long{font-size:clamp(1.5rem,min(5.2vw,7dvh),3.6rem);}
+  .car .face.pic{font-size:clamp(2.4rem,min(8.5vw,11dvh),5.6rem);letter-spacing:0;}
+  .car .wheels{display:flex;justify-content:space-between;width:clamp(118px,26vw,340px);padding:0 13%;margin-top:-14px;position:relative;z-index:3;}
+  .car .wheels i{
+    width:clamp(26px,5.5vw,52px);height:clamp(26px,5.5vw,52px);border-radius:50%;
+    background:var(--ink);box-shadow:inset 0 0 0 5px #9AA3B2, inset 0 0 0 7px var(--ink);display:block;
+  }
+  .car.nudge{animation:nudge .45s ease;}
+  .car.tried .body{filter:saturate(.3) brightness(1.08);}
+  .car.hint .body{animation:hint 1s ease infinite;}
+  .car.leaving{animation:leave .55s cubic-bezier(.5,0,.9,.5) forwards;}
+  .car.fading{opacity:0;transform:scale(.9);transition:opacity .3s, transform .3s;}
+  @keyframes nudge{
+    0%,100%{transform:translateX(0) rotate(0);}
+    25%{transform:translateX(-9px) rotate(-3deg);}
+    60%{transform:translateX(9px) rotate(3deg);}
+  }
+  @keyframes hint{
+    0%,100%{box-shadow:inset 0 -10px 0 rgba(0,0,0,.15), 0 0 0 0 rgba(255,255,255,.9);}
+    50%{box-shadow:inset 0 -10px 0 rgba(0,0,0,.15), 0 0 0 12px rgba(255,255,255,.6);}
+  }
+  @keyframes leave{to{transform:translateX(110vw);opacity:0;}}
+
+  /* ---------- the race strip ---------- */
+  #track{
+    position:relative;flex:none;height:clamp(84px,17dvh,150px);overflow:hidden;
+    background:var(--asphalt);border-top:6px solid #E8E8E8;
+    box-shadow:inset 0 6px 0 rgba(0,0,0,.25);
+  }
+  #track::before{
+    content:"";position:absolute;left:0;right:0;top:-6px;height:6px;
+    background:repeating-linear-gradient(90deg,var(--pop) 0 22px,#FFFFFF 22px 44px);
+  }
+  #lane{
+    position:absolute;left:0;right:0;top:50%;height:5px;margin-top:-2px;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.8) 0 26px,transparent 26px 58px);
+    animation:dash 1.6s linear infinite;
+  }
+  #track.turbo #lane{animation-duration:.22s;}
+  #track.parked #lane{animation-play-state:paused;}
+  @keyframes dash{to{background-position:-58px 0;}}
+  #finish{
+    position:absolute;top:0;bottom:0;right:22px;width:16px;
+    background:repeating-conic-gradient(#111 0% 25%, #fff 0% 50%) 0 0/16px 16px;
+  }
+  #flag{position:absolute;right:4px;top:2px;font-size:clamp(1.1rem,3.6vw,1.6rem);}
+  #me{
+    --p:0;
+    position:absolute;bottom:12%;width:clamp(70px,14vw,170px);
+    left:calc((100% - clamp(70px,14vw,170px) - 44px) * var(--p) + 6px);
+    transition:left 1.1s cubic-bezier(.45,0,.3,1);
+  }
+  #me.zoom{transition:left .5s cubic-bezier(.2,.9,.3,1);}
+  #me svg{display:block;width:100%;height:auto;overflow:visible;}
+  #me .flame{opacity:0;}
+  #me.zoom .flame{opacity:1;animation:flicker .09s steps(2) infinite;}
+  @keyframes flicker{50%{transform:scaleX(1.35);}}
+  #turbo{
+    position:absolute;left:50%;top:6%;transform:translateX(-50%) scale(.6);
+    color:var(--gold);font-weight:700;font-size:clamp(1.2rem,4.5vw,2rem);
+    text-shadow:0 3px 0 rgba(0,0,0,.5);opacity:0;pointer-events:none;
+    transition:opacity .2s, transform .25s cubic-bezier(.3,1.6,.6,1);
+  }
+  #turbo.show{opacity:1;transform:translateX(-50%) scale(1);}
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:absolute;left:50%;top:4.2rem;z-index:30;transform:translate(-50%,-10px);
+    background:var(--ink);color:var(--cream);border-radius:14px;
+    padding:.5em 1em;font-weight:700;font-size:clamp(.95rem,3.4vw,1.15rem);
+    opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;max-width:90vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0);}
+
+  /* ---------- overlays ---------- */
+  #overlay{
+    position:absolute;inset:0;z-index:40;display:none;
+    background:rgba(31,34,51,.6);padding:1rem;overflow:auto;
+  }
+  #overlay.open{display:flex;align-items:center;justify-content:center;}
+  .sheet{
+    background:var(--cream);border:4px solid var(--ink);border-radius:20px;
+    max-width:540px;width:100%;padding:1.2rem 1.3rem 1.3rem;
+    max-height:92dvh;overflow:auto;margin:auto;text-align:center;
+  }
+  .sheet h2{margin:.2rem 0 .5rem;font-size:1.5rem;}
+  .sheet p{margin:.35rem 0;font-size:1.1rem;line-height:1.55;}
+  .sheet .big{font-size:3.2rem;line-height:1.1;}
+  .sheet .word{font-size:clamp(3.4rem,14vw,5.5rem);font-weight:700;line-height:1.1;color:var(--accent);letter-spacing:.04em;}
+  .sheet .actions{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1.1rem;}
+  .sheet .hearBtn{
+    background:none;border:2px solid rgba(31,34,51,.3);border-radius:12px;cursor:pointer;
+    font-family:var(--font);font-size:1rem;font-weight:700;color:var(--ink);padding:.35em .8em;
+  }
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:.6rem 0;}
+  .chips span{
+    background:rgba(31,34,51,.07);border-radius:10px;padding:3px 10px;
+    font-weight:700;font-size:1.2rem;
+  }
+  .chips span.fast{background:var(--gold);}
+
+  /* the garage */
+  .garage{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin:.8rem 0;}
+  .gcar{
+    background:none;border:none;padding:0;cursor:pointer;font-family:var(--font);
+    display:flex;flex-direction:column;align-items:center;position:relative;
+  }
+  .gcar svg{width:100%;height:auto;display:block;}
+  .sheet .flame{display:none;}
+  .gcar b{font-size:1.25rem;margin-top:-2px;}
+  .gcar.pit{opacity:.6;}
+  .gcar .wrench{position:absolute;right:0;top:-4px;font-size:1.2rem;}
+
+  /* Capitals are display-only: words stay lowercase underneath. */
+  #app.caps #promptBig,#app.caps .car .face,#app.caps .sheet .word,
+  #app.caps .chips span,#app.caps .gcar b{text-transform:uppercase;}
+
+  /* the panel's word lists */
+  .wl{display:flex;flex-wrap:wrap;gap:6px;}
+  .wl span{background:rgba(31,34,51,.07);border-radius:8px;padding:2px 9px;font-weight:700;font-size:1.05rem;}
+  .wt{width:100%;border-collapse:collapse;font-size:.95rem;}
+  .wt td{padding:.25em .4em;border-bottom:1px solid rgba(31,34,51,.12);}
+  .wt td:first-child{font-weight:700;font-size:1.1rem;}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="bar">
+    <a href="../../">&#8592; Games</a>
+    <button class="chip" id="grownups">Grown-ups</button>
+    <button class="chip" id="garageBtn">&#127968; Garage</button>
+  </div>
+
+  <div id="prompt" role="button" tabindex="0" aria-live="polite">
+    <svg id="speaker" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4 4 0 0 0-2-3.5v7a4 4 0 0 0 2-3.5zM14.5 3.2v2.1A6.8 6.8 0 0 1 14.5 20.8v2.1a8.8 8.8 0 0 0 0-19.7z"/>
+    </svg>
+    <span id="promptText"></span>
+    <span id="promptBig"></span>
+  </div>
+
+  <div id="yard"></div>
+
+  <div id="track" aria-hidden="true">
+    <div id="lane"></div>
+    <div id="finish"></div>
+    <div id="flag">&#127937;</div>
+    <div id="me"></div>
+    <div id="turbo">Turbo!</div>
+  </div>
+
+  <div id="toast" role="status"></div>
+  <div id="overlay" aria-hidden="true"></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const $ = s => document.querySelector(s);
+  const { pick, shuffle, store, tone } = Kit;
+  const yard = $("#yard");
+
+  const KEY = "sightspeedway:v1";
+  const RACE_LEN = 15;        // rounds from the start line to the flag
+  const WINDOW = 5;           // a word is known when 4 of its last 5 are right AND fast
+  const NEEDED = 4;
+
+  /* ---------------- the words ----------------
+     One string per word: "word group picture?". The order is the order they
+     come in. Groups:
+       c — sounds out: short vowel, no letter pairs
+       w — a little word that mostly sounds out (go, we, my)
+       t — tricky: doesn't sound out the usual way, so it has to become a
+           sight word (the, said, was, car)
+       d — a letter pair: sh, ch, th, ck
+       b — a blend (st, fl, tr…), sometimes with a pair too
+     d and b wait behind the "consonant pairs" setting, and when it's on they
+     take turns coming in with the main list.
+     The picture is optional: a word with one can be asked all three ways,
+     without one it's only ever heard. Emoji he'd name the same way we do. */
+  const MAIN = (
+    "bus c 🚌|cab c 🚕|the t|van c 🚐|red c 🔴|go w|car t 🚗|a w|sun c ☀️|is t|" +
+    "dog c 🐶|it c|big c|I w|cat c 🐱|can c|in c|to t|box c 📦|on c|" +
+    "and c|gas c ⛽|up c|see t|jet c|hot c 🥵|no w|run c 🏃|you t|mud c|" +
+    "we w|hat c 🎩|my w|yes c|said t|map c 🗺️|he w|get c|was t|fun c|" +
+    "of t|bed c 🛏️|me w|pig c 🐷|do t|cup c 🥤|look t|fan c|are t|top c|" +
+    "they t|ten c 🔟|have t|bug c 🐛|come t|man c 👨|here t|mom c|like t|dad c|" +
+    "what t|not c|where t|sit c|put t|pen c 🖊️|for t|hen c 🐔|her t|six c|" +
+    "one t|let c|two t|did c|all t|had c|some t|him c|there t|but c"
+  );
+  const PAIRS = (
+    "stop b 🛑|ship d 🚢|fast b|this d|flag b 🚩|fish d 🐟|that d|skid b|duck d 🦆|with d|" +
+    "spin b|then d|crab b 🦀|shop d|drum b 🥁|chip d|went b|back d|tent b ⛺|them d|" +
+    "hand b ✋|much d|jump b|sock d 🧦|frog b 🐸|lock d 🔒|sled b 🛷|kick d|best b|wish d|" +
+    "milk b 🥛|rock d 🪨|gift b 🎁|just b|help b|truck b 🚚|crash b|track b"
+  );
+  function parse(list){
+    return list.split("|").map(s => { const p = s.split(" "); return { w:p[0], g:p[1], pic:p[2] || "" }; });
+  }
+  const ALL = parse(MAIN).concat(parse(PAIRS));
+  const INFO = {};
+  ALL.forEach(e => { INFO[e.w] = e; });
+  const MAIN_ORDER = parse(MAIN).map(e => e.w);
+  const PAIR_ORDER = parse(PAIRS).map(e => e.w);
+  const PIC = w => INFO[w] && INFO[w].pic;
+  const isPair = w => INFO[w] && (INFO[w].g === "d" || INFO[w].g === "b");
+
+  /* ---------------- kinds of question ----------------
+     hear: the word is spoken, he finds it among written words.
+     see:  a picture, and he finds its written word.
+     read: the written word, and he finds its picture — the real test, because
+           nothing but the letters tells him which picture.
+     The answer is always said out loud *after* he picks, so he hears the word
+     while he's looking at it. */
+  const TYPES = {
+    hear:{ label:"Hear it" },
+    see: { label:"Picture → word" },
+    read:{ label:"Word → picture" }
+  };
+
+  const CAR_COLORS = ["#E0413A","#2F7BD6","#F28C28","#2FA36B","#8B5CD6","#E5508F"];
+
+  /* ---------------- state ---------------- */
+  let S = null;        // everything that persists
+  let R = null;        // the round in progress
+  let locked = true;
+  let sessionStart = Date.now();
+  let pendingGrad = [];
+
+  const persist = Kit.debounce(() => store.set(KEY, S), 350);
+
+  function applySettings(){
+    Kit.sound.enabled = S.sound;
+    Kit.speech.enabled = S.voice;
+    $("#app").classList.toggle("caps", S.caps);
+  }
+
+  function freshState(){
+    return {
+      active:[],                 // every word introduced, in order
+      words:{},                  // word -> record, see rec()
+      garage:[],                 // words that have ever earned a car
+      lastIntroPair:false,
+      hist:[],                   // last 60 rounds {w,type,clean,ms,fast}
+      recent:[],                 // last few targets
+      race:{ n:0, log:[] },
+      races:0, rounds:0, cleanRounds:0, slips:0,
+      setMode:"auto",            // new words at a time
+      carsMode:"auto",
+      pairs:"off",               // off | d | all
+      typeMode:"mix",
+      fastMs:2500,
+      caps:false, sound:true, voice:true,
+      seconds:0, sessions:0,
+      round:null
+    };
+  }
+
+  function rec(w){
+    return S.words[w] || (S.words[w] = {
+      seen:0, right:0, wrong:0, att:[], known:false, slips:0, lastRound:-99
+    });
+  }
+
+  /* ---------------- speech & sound ---------------- */
+  const sayWord = (w, after) => Kit.say(w + ".", 0.72, 1.05, after ? { onend: after } : undefined);
+  const say = (text, rate) => Kit.say(text, rate || 0.9, 1.05);
+
+  const chime   = () => { tone(523,0.16,0); tone(659,0.16,0.12); tone(784,0.3,0.24); };
+  const vroom   = () => [196,262,392,587].forEach((f,i) => tone(f, 0.13, i*0.045, "sawtooth", 0.05));
+  const clunk   = () => tone(180,0.12,0,"square",0.1);
+  const fanfare = () => [392,523,659,784,1046].forEach((f,i) => tone(f, 0.3, i*0.12, "triangle", 0.15));
+
+  /* ---------------- which words are in play ---------------- */
+  function allowed(w){
+    const g = INFO[w] ? INFO[w].g : "c";
+    if (g === "d") return S.pairs !== "off";
+    if (g === "b") return S.pairs === "all";
+    return true;
+  }
+
+  function availTypes(w){
+    const ok = ["hear","see","read"].filter(t => t === "hear" ? S.voice : !!PIC(w));
+    if (S.typeMode !== "mix" && ok.includes(S.typeMode)) return [S.typeMode];
+    return ok;
+  }
+  // The kind of question a word has to be fast on to count as known: reading
+  // it to find its picture if it has one, otherwise hearing it.
+  function testType(w){
+    const ok = availTypes(w);
+    return ok.includes("read") ? "read" : ok.includes("hear") ? "hear" : ok[0];
+  }
+
+  const playable = w => allowed(w) && availTypes(w).length > 0;
+  const inPlay   = () => S.active.filter(playable);
+  const learning = () => inPlay().filter(w => !rec(w).known);
+  const known    = () => inPlay().filter(w => rec(w).known);
+
+  const isFast = a => a.ok && a.ms <= S.fastMs;
+
+  // How many new words he holds at once. Auto drops to one while he's
+  // missing a lot, so the new word gets more turns.
+  function setSize(){
+    if (S.setMode !== "auto") return +S.setMode;
+    const last = S.hist.slice(-10);
+    return (last.length >= 10 && last.filter(h => h.clean).length < 6) ? 1 : 2;
+  }
+
+  function nextIntro(){
+    const main = MAIN_ORDER.find(w => !S.active.includes(w));
+    const pair = PAIR_ORDER.find(w => !S.active.includes(w) && allowed(w));
+    if (pair && (!S.lastIntroPair || !main)) return pair;
+    return main || pair || null;
+  }
+
+  /* ---------------- building a round ---------------- */
+  function pickTarget(){
+    const L = learning(), K = known();
+    const last2 = S.recent.slice(-2);
+    const notThrice = w => !(last2.length === 2 && last2[0] === w && last2[1] === w);
+
+    // The new words come round most of the time — that's the repetition —
+    // with known words in between so each one gets a moment to fade.
+    const useNew = L.length && (!K.length || Math.random() < (K.length < 3 ? 0.75 : 0.6));
+    if (useNew){
+      let c = L.filter(notThrice);
+      if (!c.length) c = L;
+      c = c.slice().sort((a,b) => rec(a).lastRound - rec(b).lastRound);
+      return Math.random() < 0.7 ? c[0] : pick(c);
+    }
+    if (!K.length) return null;
+    // Known words: favour the ones not seen lately and the ones getting slow.
+    let pool = K.filter(w => !last2.includes(w));
+    if (!pool.length) pool = K;
+    const bag = [];
+    pool.forEach(w => {
+      const r = rec(w);
+      const stale = Math.min(4, Math.floor((S.rounds - r.lastRound) / 6));
+      const t = r.att.filter(a => a.t === testType(w)).slice(-3);
+      const slowish = t.some(a => !isFast(a)) ? 3 : 0;
+      for (let i = 0; i < 1 + stale + slowish; i++) bag.push(w);
+    });
+    return pick(bag);
+  }
+
+  function chooseType(w){
+    const ok = availTypes(w);
+    if (ok.length === 1) return ok[0];
+    const r = rec(w);
+    // A brand-new word is heard first, so he links the sound to the letters.
+    if (r.seen < 2 && ok.includes("hear")) return "hear";
+    const test = testType(w);
+    const bag = [];
+    ok.forEach(t => { const n = t === test ? 3 : 1; for (let i = 0; i < n; i++) bag.push(t); });
+    return pick(bag);
+  }
+
+  function carCount(w){
+    if (S.carsMode !== "auto") return +S.carsMode;
+    return rec(w).seen < 3 ? 2 : 3;
+  }
+
+  function diffs(a, b){
+    const p = [];
+    for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) p.push(i);
+    return p;
+  }
+
+  /* The other cars. While a word is new they start with different letters, so
+     the first letter is enough. Once he's got it right a few times they turn
+     look-alike (bus · bug · but), so a glance at the first letter won't do —
+     the whole word has to be seen. Words he's already met go first. */
+  function pickOthers(target, type, n){
+    const r = rec(target);
+    const close = r.known || r.right >= 3;
+    const wantPic = type === "read";
+    const T = target.toLowerCase();
+    let cands = ALL.map(e => e.w).filter(w => w !== target && allowed(w) && (!wantPic || PIC(w)));
+    if (wantPic) cands = cands.filter(w => PIC(w) !== PIC(target));
+    cands = shuffle(cands);
+    const met = new Set(S.active);
+    cands.sort((a,b) => (met.has(b) ? 1 : 0) - (met.has(a) ? 1 : 0));
+
+    const sameLen = w => w.length === T.length;
+    const near    = w => Math.abs(w.length - T.length) <= 1;
+    const start   = w => w[0].toLowerCase() === T[0];
+    const rules = close ? [
+      w => sameLen(w) && diffs(T, w.toLowerCase()).length === 1,
+      w => sameLen(w) && start(w),
+      w => near(w) && start(w),
+      w => sameLen(w) && w[w.length-1] === T[T.length-1],
+      w => near(w)
+    ] : [
+      w => sameLen(w) && !start(w),
+      w => near(w) && !start(w),
+      w => !start(w)
+    ];
+    const chosen = [], firsts = new Set([T[0]]);
+    for (const rule of rules){
+      for (const w of cands){
+        if (chosen.length >= n) return chosen;
+        if (chosen.includes(w) || !rule(w)) continue;
+        if (!close && firsts.has(w[0].toLowerCase())) continue;
+        firsts.add(w[0].toLowerCase());
+        chosen.push(w);
+      }
+    }
+    for (const w of cands){
+      if (chosen.length >= n) break;
+      if (!chosen.includes(w)) chosen.push(w);
+    }
+    return chosen;
+  }
+
+  function makeRound(forced){
+    const w = forced || pickTarget();
+    if (!w) return null;
+    const type = chooseType(w);
+    const others = pickOthers(w, type, carCount(w) - 1);
+    return { w, type, options:shuffle(others.concat(w)), misses:0, tried:[], t0:0, untimed:false };
+  }
+
+  /* ---------------- drawing ---------------- */
+  function wheel(cx, cy, r){
+    return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#15181D"/>' +
+           '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.5) + '" fill="#A3ADB9"/>';
+  }
+  // His race car, side on, facing right.
+  function carSVG(body, trim){
+    return '<svg viewBox="-24 0 144 48" aria-hidden="true">' +
+      '<path class="flame" d="M5 25 L-22 21 L-9 28 L-23 34 L5 32 Z" fill="#FFC247" stroke="#E8541E" stroke-width="2" stroke-linejoin="round" style="transform-origin:5px 28px"/>' +
+      '<path d="M12 23 L15 7" stroke="#1D232E" stroke-width="3"/>' +
+      '<rect x="2" y="2" width="24" height="6" rx="2" fill="' + trim + '" stroke="#1D232E" stroke-width="2"/>' +
+      '<path d="M4 36 L6 22 L40 20 L52 12 L67 12 L73 20 L104 27 L119 31 L119 37 L4 37 Z" fill="' + body + '" stroke="#1D232E" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M40 30 H112" stroke="' + trim + '" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="60" cy="13" r="6.5" fill="' + trim + '" stroke="#1D232E" stroke-width="2"/>' +
+      '<path d="M61 10.5 h5.5 v4 h-5.5z" fill="#1D232E"/>' +
+      wheel(22, 33, 14) + wheel(106, 39, 8.5) +
+      "</svg>";
+  }
+
+  function carEl(word, idx, asPic){
+    const b = document.createElement("button");
+    b.className = "car";
+    b.type = "button";
+    b.dataset.word = word;
+    b.setAttribute("aria-label", asPic ? "Picture " + (idx + 1) : word);
+    b.style.setProperty("--c", CAR_COLORS[idx % CAR_COLORS.length]);
+    const cls = asPic ? " pic" : (word.length >= 5 ? " long" : "");
+    b.innerHTML =
+      '<div class="body"><i class="wing"></i><i class="lamp"></i>' +
+        '<span class="face' + cls + '">' + (asPic ? PIC(word) : word) + "</span></div>" +
+      '<div class="wheels"><i></i><i></i></div>';
+    return b;
+  }
+
+  function placeCar(zoom){
+    const me = $("#me");
+    me.classList.toggle("zoom", !!zoom);
+    me.style.setProperty("--p", Math.min(1, S.race.n / RACE_LEN));
+  }
+
+  const PROMPTS = {
+    hear:"Which car says…",
+    see: "Find the word for",
+    read:"Find the picture for"
+  };
+
+  function drawPrompt(){
+    const p = $("#prompt"), big = $("#promptBig");
+    p.className = R.type;
+    $("#promptText").textContent = R.type === "hear" ? "Listen! Which car says it?" : PROMPTS[R.type];
+    big.className = R.type === "see" ? "pic" : "";
+    big.textContent = R.type === "read" ? R.w : R.type === "see" ? PIC(R.w) : "";
+    p.setAttribute("aria-label", R.type === "hear" ? "Hear the word again" : "");
+  }
+
+  function drawYard(){
+    yard.innerHTML = "";
+    const pics = R.type === "read";
+    R.options.forEach((w,i) => {
+      const c = carEl(w, i, pics);
+      if (R.tried.includes(w)) c.classList.add("tried");
+      c.addEventListener("click", () => { Kit.audio(); onPick(c, w); });
+      yard.appendChild(c);
+    });
+    if (R.misses >= 2) hintCar();
+  }
+
+  function hintCar(){
+    const right = [...yard.children].find(c => c.dataset.word === R.w);
+    if (right) right.classList.add("hint");
+  }
+
+  let lastType = null;
+  function startRound(){
+    if (!R) return;
+    locked = false;
+    R.t0 = 0; R.untimed = false;
+    drawPrompt();
+    drawYard();
+    $("#track").classList.remove("parked");
+    const r = R;
+    if (R.type === "hear"){
+      // The clock starts when the word has been said, not while it's saying it.
+      let started = false;
+      const go = () => { if (!started && R === r){ started = true; r.t0 = Date.now(); } };
+      setTimeout(() => { if (R === r) sayWord(r.w, go); }, 250);
+      setTimeout(go, 3200);           // in case the voice never reports back
+    } else {
+      R.t0 = Date.now();
+      if (R.type !== lastType) setTimeout(() => {
+        if (R === r && !locked) say(r.type === "read" ? "Read it. Find the picture." : "Find the word for the picture.");
+      }, 250);
+    }
+    lastType = R.type;
+    S.round = R; persist();
+  }
+
+  function repeatPrompt(){
+    if (!R || locked) return;
+    Kit.audio();
+    if (R.type === "hear") sayWord(R.w);
+    else say(R.type === "read" ? "Read it. Find the picture." : "Find the word for the picture.");
+  }
+
+  /* ---------------- answering ---------------- */
+  function onPick(el, word){
+    if (locked || !R || R.tried.includes(word)) return;
+    const r = rec(R.w);
+    const ms = R.t0 ? Date.now() - R.t0 : 0;
+
+    if (word === R.w){
+      locked = true;
+      const clean = R.misses === 0;
+      const fast = clean && !R.untimed && ms <= S.fastMs;
+      r.seen++; r.lastRound = S.rounds; S.rounds++;
+      if (clean){ r.right++; S.cleanRounds++; logAttempt(r, true, ms); }
+      S.hist.push({ w:R.w, type:R.type, clean, ms, fast });
+      if (S.hist.length > 60) S.hist = S.hist.slice(-60);
+      S.recent = S.recent.concat(R.w).slice(-6);
+
+      chime();
+      sayWord(R.w);
+      [...yard.children].forEach(c => { if (c !== el) c.classList.add("fading"); });
+      el.classList.add("leaving");
+
+      S.race.n++;
+      S.race.log.push({ w:R.w, fast });
+      if (fast) turbo(); else placeCar(false);
+      S.round = null;
+      checkWord(R.w);
+      persist();
+      setTimeout(afterRound, fast ? 900 : 1100);
+      return;
+    }
+
+    R.misses++;
+    R.tried.push(word);
+    if (R.misses === 1){ r.wrong++; logAttempt(r, false, ms); checkWord(R.w); }
+    clunk();
+    el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge", "tried");
+
+    // Name what he picked, so he hears how it differs.
+    const picked = R.type === "read" ? "That's " + article(word) + " " + word + "." : "That one says " + word + ".";
+    if (R.misses >= 2){
+      hintCar();
+      say(picked + (R.type === "read" ? " This is " : " This one says ") + R.w + ".", 0.85);
+    } else if (R.type === "hear"){
+      say(picked + " Find " + R.w + ".", 0.85);
+    } else {
+      say(picked + " Try again.", 0.85);
+    }
+    S.round = R; persist();
+  }
+
+  const article = w => ("aeiou".includes(w[0]) ? "an" : "a");
+
+  function logAttempt(r, ok, ms){
+    if (R.untimed && ok) return;      // the tab was hidden: right, but not a fair time
+    r.att.push({ t:R.type, ok, ms });
+    if (r.att.length > 12) r.att = r.att.slice(-12);
+  }
+
+  // Known when 4 of its last 5 test questions were right and fast; back to
+  // practising when 2 of the last 3 were wrong or slow.
+  function checkWord(w){
+    const r = rec(w), tt = testType(w);
+    const t = r.att.filter(a => a.t === tt);
+    if (!r.known){
+      const last = t.slice(-WINDOW);
+      if (last.length >= WINDOW && last.filter(isFast).length >= NEEDED){
+        r.known = true;
+        if (!S.garage.includes(w)){ S.garage.push(w); pendingGrad.push({ w, first:true }); }
+        else pendingGrad.push({ w, first:false });
+      }
+    } else {
+      const last3 = t.slice(-3);
+      if (last3.length === 3 && last3.filter(a => !isFast(a)).length >= 2){
+        r.known = false; r.slips++; S.slips++;
+        // Make the evidence start fresh, so it takes real fast reads to come back.
+        r.att = r.att.filter(a => a.t !== tt).concat(t.slice(-2));
+        showToast("🔧 Pit stop! Let's practise “" + w + "” again.", 2800);
+      }
+    }
+  }
+
+  function turbo(){
+    vroom();
+    placeCar(true);
+    const tr = $("#track"), tb = $("#turbo");
+    tr.classList.add("turbo"); tb.classList.add("show");
+    setTimeout(() => {
+      tr.classList.remove("turbo"); tb.classList.remove("show"); $("#me").classList.remove("zoom");
+    }, 1000);
+  }
+
+  function showToast(msg, ms){
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => t.classList.remove("show"), ms || 2200);
+  }
+
+  /* ---------------- between rounds ---------------- */
+  function afterRound(){
+    // The panel's onClose picks this up again.
+    if (Grownups.isOpen() || overlayOpen()) return;
+    if (pendingGrad.length){
+      const g = pendingGrad.shift();
+      return graduate(g, afterRound);
+    }
+    if (S.race.n >= RACE_LEN) return finishRace();
+    if (fillWorkingSet()) return;
+    nextRound();
+  }
+
+  function nextRound(forced){
+    R = makeRound(forced);
+    if (!R){
+      if (!fillWorkingSet()) noWords();
+      return;
+    }
+    startRound();
+  }
+
+  // Bring in a new word if there's room for one. Returns true if it did
+  // (the intro sheet then starts the next round itself).
+  function fillWorkingSet(){
+    if (learning().length >= setSize()) return false;
+    const w = nextIntro();
+    if (!w) return false;
+    introduce(w);
+    return true;
+  }
+
+  function introduce(w){
+    S.active.push(w);
+    rec(w);
+    S.lastIntroPair = isPair(w);
+    persist();
+    const tricky = INFO[w].g === "t";
+    sheet(
+      '<div class="big">✨</div><h2>New word!</h2>' +
+      '<div class="word">' + w + "</div>" +
+      (PIC(w) ? '<div class="big">' + PIC(w) + "</div>" : "") +
+      "<p>" + (tricky ? "This one is tricky — it doesn’t sound out the usual way. Look at it and say it."
+                      : "Sound it out once, then say it fast.") + "</p>" +
+      '<p><button class="hearBtn" id="hearIt">🔊 Hear it</button></p>',
+      "Let’s race!",
+      () => { if (!fillWorkingSet()) nextRound(w); }
+    );
+    say("New word! " + w + ". Say it with me. " + w + ".", 0.8);
+    $("#hearIt").onclick = () => { Kit.audio(); sayWord(w); };
+  }
+
+  function graduate(g, then){
+    fanfare();
+    const w = g.w;
+    sheet(
+      '<div class="big">🏆</div>' +
+      "<h2>" + (g.first ? "A new car for your garage!" : "Back from the pit stop!") + "</h2>" +
+      '<div style="max-width:220px;margin:.4rem auto">' + garageCarSVG(S.garage.indexOf(w)) + "</div>" +
+      '<div class="word">' + w + "</div>" +
+      "<p>You read <b>" + w + "</b> super fast, again and again. Now you know it just by looking!</p>",
+      "Keep racing",
+      then
+    );
+    say(w + "! You read it so fast. " + (g.first ? "It gets a car in your garage!" : "It's back on the track!"), 0.9);
+  }
+
+  function finishRace(){
+    S.races++;
+    const log = S.race.log;
+    const seen = [];
+    log.forEach(l => {
+      const e = seen.find(s => s.w === l.w);
+      if (e) e.fast = e.fast || l.fast; else seen.push({ w:l.w, fast:l.fast });
+    });
+    $("#track").classList.add("parked");
+    fanfare();
+    sheet(
+      '<div class="big">🏁</div><h2>You finished the race!</h2>' +
+      "<p>Here are the words you read. The gold ones went turbo.</p>" +
+      '<div class="chips">' + seen.map(s => '<span class="' + (s.fast ? "fast" : "") + '">' + (s.fast ? "⚡" : "") + s.w + "</span>").join("") + "</div>",
+      "Race again",
+      finishRaceGo,
+      [{ label:"🏠 Garage", cls:"quiet", run:() => openGarage(finishRaceGo) }]
+    );
+    say("You finished the race!", 0.9);
+    persist();
+  }
+  function finishRaceGo(){
+    S.race = { n:0, log:[] };
+    placeCar(false);
+    persist();
+    if (!fillWorkingSet()) nextRound();
+  }
+
+  function noWords(){
+    sheet('<div class="big">🚧</div><h2>No words to race</h2>' +
+      "<p>Ask a grown-up to check the settings.</p>", "OK", () => {});
+  }
+
+  /* ---------------- sheets ---------------- */
+  function sheet(html, goLabel, onGo, extra){
+    locked = true;
+    Kit.hush();
+    const o = $("#overlay");
+    o.innerHTML = '<div class="sheet">' + html +
+      '<div class="actions">' +
+        (extra || []).map((b,i) => '<button class="btn ' + (b.cls || "") + '" id="x' + i + '">' + b.label + "</button>").join("") +
+        '<button class="btn" id="goOn">' + goLabel + "</button></div></div>";
+    o.classList.add("open");
+    o.setAttribute("aria-hidden", "false");
+    const close = () => { o.classList.remove("open"); o.setAttribute("aria-hidden", "true"); o.innerHTML = ""; };
+    $("#goOn").focus();
+    $("#goOn").onclick = () => { Kit.audio(); Kit.hush(); close(); onGo(); };
+    (extra || []).forEach((b,i) => { $("#x" + i).onclick = () => { Kit.audio(); close(); b.run(); }; });
+  }
+  const overlayOpen = () => $("#overlay").classList.contains("open");
+
+  function garageCarSVG(i){
+    const c = CAR_COLORS[i % CAR_COLORS.length];
+    const trims = ["#FFC83D","#FFFFFF","#9FE3E0"];
+    return carSVG(c, trims[i % trims.length]);
+  }
+
+  function openGarage(then){
+    const cars = S.garage.map((w,i) => {
+      const r = rec(w);
+      const pit = !r.known;
+      return '<button class="gcar' + (pit ? " pit" : "") + '" data-w="' + w + '" aria-label="' + w + '">' +
+        garageCarSVG(i) + "<b>" + w + "</b>" + (pit ? '<span class="wrench">🔧</span>' : "") + "</button>";
+    }).join("");
+    sheet(
+      '<h2>🏠 Your garage</h2>' +
+      (S.garage.length
+        ? "<p>One car for every word you can read at a glance. Tap a car to hear it.</p><div class=\"garage\">" + cars + "</div>"
+        : "<p>Empty for now! Read a word super fast a few times and it gets a car here.</p>"),
+      "Back to the race",
+      then || startRound
+    );
+    document.querySelectorAll(".gcar").forEach(b => b.onclick = () => { Kit.audio(); sayWord(b.dataset.w); });
+  }
+
+  /* ---------------- grown-ups ---------------- */
+  function median(a){
+    if (!a.length) return 0;
+    const s = a.slice().sort((x,y) => x - y);
+    return s[Math.floor(s.length / 2)];
+  }
+  const secs = ms => (ms / 1000).toFixed(1) + "s";
+
+  function wordLine(w){
+    const r = rec(w), t = r.att.filter(a => a.t === testType(w)).slice(-WINDOW);
+    const fast = t.filter(isFast).length, right = t.filter(a => a.ok).length;
+    const med = median(t.filter(a => a.ok).map(a => a.ms));
+    const how = testType(w) === "read" ? "reading it to find the picture" : "hearing it";
+    return "<tr><td>" + w + "</td><td>" + (t.length
+      ? right + " of last " + t.length + " right, " + fast + " fast" + (med ? " · typically " + secs(med) : "")
+      : "just started") + '</td><td class="gu-muted">' + how + "</td></tr>";
+  }
+
+  function aboutHtml(){
+    const L = learning(), K = known();
+    let html =
+      "<p>He can already sound words out. This game is about the next step: seeing a word and " +
+      "knowing it instantly, without building it letter by letter. That only comes from meeting " +
+      "the same few words again and again, so he holds <b>" + setSize() + "</b> new " +
+      (setSize() === 1 ? "word" : "words") + " at a time and they come round most turns, with words " +
+      "he already knows mixed in between.</p>" +
+      "<p><b>Speed is the signal.</b> A word he gets right in four seconds he is still sounding out; " +
+      "under " + secs(S.fastMs) + " he is reading it on sight. A word earns its car when 4 of its last 5 " +
+      "are right <i>and</i> fast. If a known word gets slow again (2 of the last 3), it goes back to " +
+      "practice and holds a spot, so no new words come in while old ones need work.</p>";
+    if (L.length){
+      html += "<p>Practising now:</p><table class=\"wt\">" + L.map(wordLine).join("") + "</table>";
+    }
+    if (K.length){
+      html += "<p style=\"margin-top:.8em\">Known on sight:</p><div class=\"wl\">" + K.map(w => "<span>" + w + "</span>").join("") + "</div>";
+    }
+    return html;
+  }
+
+  function watchFor(){
+    const out = [];
+    const slow = inPlay().filter(w => {
+      const t = rec(w).att.filter(a => a.t === testType(w)).slice(-WINDOW);
+      return t.length >= 4 && t.filter(a => a.ok).length >= 4 && t.filter(isFast).length < 3;
+    });
+    if (slow.length){
+      out.push("<p><b>Right but slow:</b> " + slow.join(", ") + ". He reads these correctly but is still " +
+        "sounding them out. That’s normal and it’s the step just before knowing them on sight — " +
+        "more turns is the fix, not help. If you see one in a book, let him find it.</p>");
+    }
+    const tricky = inPlay().filter(w => INFO[w] && INFO[w].g === "t" && rec(w).wrong >= 3);
+    if (tricky.length){
+      out.push("<p><b>Tricky words giving trouble:</b> " + tricky.join(", ") + ". These don’t sound out " +
+        "the usual way, so sounding out leads him astray. Point out the part that breaks the rule " +
+        "(the “ai” in said makes an “e” sound) — naming the odd bit helps it stick.</p>");
+    }
+    if (S.slips){
+      out.push("<p>Words have gone back for a pit stop " + S.slips + " time" + (S.slips === 1 ? "" : "s") +
+        ". A few is healthy: it means the game is checking that known words stay known.</p>");
+    }
+    if (S.pairs === "off"){
+      out.push('<p class="gu-muted">Consonant-pair words (ship, stop, fast, duck) are switched off below. ' +
+        "Turn them on when you’ve covered them with him; they then take turns coming in with the other words.</p>");
+    }
+    if (!out.length) out.push("<p>Nothing to flag yet. Check back after a few races.</p>");
+    return out.join("");
+  }
+
+  function panelConfig(){
+    const timed = S.hist.filter(h => h.clean).slice(-30).map(h => h.ms);
+    const med = median(timed);
+    const mins = Math.round((S.seconds + (Date.now() - sessionStart) / 1000) / 60);
+    const onOff = [{value:"1",label:"On"},{value:"0",label:"Off"}];
+    return {
+      title: "How he’s doing",
+      intro: "All of this comes from ordinary play — nothing here is a test.",
+      stats: [
+        { value:known().length,    label:"Words known on sight" },
+        { value:learning().length, label:"Words practising now" },
+        { value:med ? secs(med) : "—", label:"Typical time to answer" },
+        { value:S.races,           label:"Races finished" }
+      ],
+      sections: [
+        { title:"What the numbers mean", html:aboutHtml() },
+        { title:"What to watch for", html:watchFor() +
+            '<p class="gu-muted">' + mins + " minutes played in all. Short races often beat one long one.</p>" }
+      ],
+      settings: [
+        { label:"New words at a time", hint:"Auto holds two, and drops to one while he’s missing a lot",
+          value:String(S.setMode),
+          options:[{value:"auto",label:"Auto"},{value:"1",label:"1"},{value:"2",label:"2"},{value:"3",label:"3"}],
+          onPick(v){ S.setMode = v; persist(); } },
+        { label:"Cars to choose from", hint:"Auto starts a new word at two cars, then three",
+          value:String(S.carsMode),
+          options:[{value:"auto",label:"Auto"},{value:"2",label:"2"},{value:"3",label:"3"},{value:"4",label:"4"}],
+          onPick(v){ S.carsMode = v; persist(); } },
+        { label:"Kinds of question", hint:"Hear it needs the voice on; words with no picture are only ever heard",
+          value:S.typeMode,
+          options:[{value:"mix",label:"Auto"}].concat(Object.keys(TYPES).map(k => ({ value:k, label:TYPES[k].label }))),
+          onPick(v){ S.typeMode = v; persist(); } },
+        { label:"Consonant-pair words", hint:"sh, ch, th, ck — and blends like st, fl, tr",
+          value:S.pairs,
+          options:[{value:"off",label:"Not yet"},{value:"d",label:"sh ch th ck"},{value:"all",label:"Pairs + blends"}],
+          onPick(v){ S.pairs = v; persist(); } },
+        { label:"What counts as fast", hint:"Under this, a right answer counts toward knowing the word on sight",
+          value:String(S.fastMs),
+          options:[{value:"2000",label:"2s"},{value:"2500",label:"2.5s"},{value:"3000",label:"3s"},{value:"4000",label:"4s"}],
+          onPick(v){ S.fastMs = +v; persist(); } },
+        { label:"Letters", hint:"Lowercase is what books use",
+          value:S.caps ? "1" : "0",
+          options:[{value:"0",label:"abc"},{value:"1",label:"ABC"}],
+          onPick(v){ S.caps = v === "1"; applySettings(); persist(); } },
+        { label:"Sounds", value:S.sound ? "1" : "0", options:onOff,
+          onPick(v){ S.sound = v === "1"; applySettings(); persist(); } },
+        { label:"Say words out loud", value:S.voice ? "1" : "0", options:onOff,
+          onPick(v){ S.voice = v === "1"; applySettings(); persist(); } }
+      ],
+      footer: store.ok ? "" :
+        '<p class="gu-muted">Heads up: progress isn’t saving in this window, ' +
+        "so these numbers cover today only.</p>",
+      closeLabel: "Back to the race",
+      onClose(){ resume(); },
+      reset: {
+        label: "Erase all progress",
+        confirm: "Erase his saved progress and start over?",
+        run(){
+          S = freshState(); S.sessions = 1;
+          applySettings(); store.set(KEY, S);
+          R = null; pendingGrad = [];
+          placeCar(false);
+          resume();
+        }
+      }
+    };
+  }
+
+  // After the panel: settings may have changed, so start a fresh question.
+  function resume(){
+    if (overlayOpen()) return;
+    R = null; S.round = null;
+    afterRound();
+  }
+
+  /* ---------------- wiring ---------------- */
+  $("#grownups").addEventListener("click", () => {
+    if (overlayOpen()) return;
+    locked = true; Kit.hush(); Grownups.open(panelConfig);
+  });
+  $("#garageBtn").addEventListener("click", () => {
+    // Only mid-question, so it never lands on top of a between-rounds step.
+    if (locked || !R || overlayOpen() || Grownups.isOpen()) return;
+    Kit.audio(); Kit.hush();
+    openGarage();
+  });
+
+  $("#prompt").addEventListener("click", repeatPrompt);
+  $("#prompt").addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " "){ e.preventDefault(); e.stopPropagation(); repeatPrompt(); }
+  });
+
+  document.addEventListener("keydown", e => {
+    if (!R || overlayOpen() || Grownups.isOpen()) return;
+    Kit.audio();
+    if (e.key >= "1" && e.key <= "9"){
+      const car = yard.children[+e.key - 1];
+      if (car) car.click();
+    } else if (e.key === " " && e.target === document.body){
+      e.preventDefault(); repeatPrompt();
+    }
+  });
+
+  // A hidden tab stops the clock being fair; the answer still counts, the time doesn't.
+  document.addEventListener("visibilitychange", () => { if (document.hidden && R) R.untimed = true; });
+
+  setInterval(() => { if (S){ S.seconds += 15; persist(); } }, 15000);
+  window.addEventListener("beforeunload", () => { if (S) store.set(KEY, S); });
+
+  /* ---------------- boot ---------------- */
+  (async function boot(){
+    const saved = await store.get(KEY);
+    S = saved && saved.words ? Object.assign(freshState(), saved) : freshState();
+    applySettings();
+    S.sessions = (S.sessions || 0) + 1;
+    sessionStart = Date.now();
+    $("#me").innerHTML = carSVG("#6A3FCB", "#FFC83D");
+    placeCar(false);
+
+    const back = S.active.length > 0;
+    // It waits behind a start sheet, because the voice won't speak until he's tapped something.
+    sheet(
+      '<div class="big">🏎️</div><h2>Sight Speedway</h2>' +
+      "<p>" + (back ? "Welcome back, racer! Read fast and your car goes turbo."
+                    : "Find the right car to race ahead. Read fast and your car goes turbo!") + "</p>",
+      "Start your engine",
+      () => {
+        if (S.round && S.round.w && S.round.options && S.active.includes(S.round.w)){
+          R = S.round; startRound();
+        } else if (!fillWorkingSet()) nextRound();
+      }
+    );
+    persist();
+  })();
+
+})();
+</script>
+</body>
+</html>
