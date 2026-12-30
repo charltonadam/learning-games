@@ -19,7 +19,7 @@ Shared (`shared/`, load in this order):
 
 | file | what it owns |
 |---|---|
-| `storage.js` | `window.storage` — a promise-based `get`/`set`/`delete` over `localStorage`, prefixed `learning-games:`, no-ops safely when storage is blocked |
+| `storage.js` | `window.storage` — a promise-based `get`/`set`/`delete` over `localStorage`, prefixed `learning-games:`, no-ops safely when storage is blocked — and `window.Family`: whose save it is, and syncing it between devices |
 | `kit.js` | `window.Kit` — `store` (JSON + in-memory fallback), `ri`/`pick`/`shuffle`, `debounce`, `audio`/`tone`, `say` (optional 4th arg `{onend, onboundary, onerror}`, returns the utterance) and `hush`, and the `sound`/`speech` enable flags |
 | `grownups.js` | `window.Grownups` — the math gate and the whole grown-ups panel |
 | `kit.css` | the panel's chrome, every class prefixed `gu-`, themed by `--kit-*` vars |
@@ -58,7 +58,7 @@ node --check c.js && rm c.js
 Driving a game from the browser tool is easiest via `javascript_tool` clicking real elements
 (`document.querySelector('#payBtn').click()`), since all game state lives in a closure.
 
-Careful when clearing a game's saved progress: every game re-saves on `beforeunload`, so
+Careful when clearing a game's saved progress (on a device with no family code): every game re-saves on `beforeunload`, so
 clearing `localStorage` then reloading restores it. Navigate to another page of the same
 origin first, clear there, then navigate back.
 
@@ -71,6 +71,24 @@ whether it's really saving, and the panel tells the parent when it isn't.
 One key per game: `deepdive-progress`, `lettertrain:v1`, `coinshop:v1`, `sillystories:v1`,
 `robotfactory:v1`, `mathracers:v1`, `wordtrain:v1`, `mechpilot:v1`,
 `sightspeedway:v1`.
+`storage.js` namespaces those per boy (`kid:<id>:<key>`) once a family code has been entered on
+the menu; games never see that. Without a code everything is plain, unsynced `localStorage`.
+
+**Sync.** Saves go to `localStorage` first, then to the Worker in `_sync/` (its README covers
+running, deploying and restoring an old copy). The site is served from both
+`learning-games.adamcharlton.dev` and GitHub Pages, and both are in the Worker's `ORIGINS`. When
+devices disagree, the one he *played* last wins and the other copy goes to `history`. What that
+means for a game:
+
+- With a boy picked, saves only count within 5 minutes of a tap or key, so timer and `beforeunload` saves
+  from an idle page are ignored. Synthetic `.click()`s count as taps.
+- The page reloads itself if a newer save arrives from elsewhere, so a game must resume from
+  its saved state.
+- A fact about the computer rather than the boy goes under a `device:` key, which is never
+  synced (mech-pilot's keyboard test).
+- To start over in code, `del` or set fresh state; both reach his other devices.
+- Never put the family code or the boys' names in this repo. It's public.
+
 Bump the suffix or migrate defensively (`Object.assign(freshState(), saved)`, backfilling new fields) — kids'
 progress should survive a code change.
 

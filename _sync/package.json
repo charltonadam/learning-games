@@ -1,0 +1,12 @@
+{
+  "name": "learning-games-sync",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:migrate": "wrangler d1 migrations apply learning-games-sync --local",
+    "dev": "wrangler dev --port 8790"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

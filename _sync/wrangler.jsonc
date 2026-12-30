@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learning-games-sync",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "learning-games-sync.adamcharlton.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  // The family code is a secret called FAMILY_CODE, never written here: this repo is public.
+  "vars": {
+    // Sites whose pages may call this Worker. localhost is for `python -m http.server 8777`;
+    // it is safe in production because every request still needs the family code.
+    "ORIGINS": "https://learning-games.adamcharlton.dev https://charltonadam.github.io http://localhost:8777 http://127.0.0.1:8777"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "learning-games-sync",
+      "database_id": "e911ccdf-367c-4bfe-ab9c-129e2b489bf7",
+      // Names the local test database.
+      "preview_database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

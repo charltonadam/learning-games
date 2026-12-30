@@ -38,6 +38,10 @@ blocked by CORS on `file://`, and the games must still run opened off the disk.
 | `store.del(key)` | Promise |
 | `store.ok` | `false` once any call has failed — storage is blocked |
 
+Each boy's saves are kept apart and synced between his devices underneath this, so
+a game needs no code for it. Start a key with `device:` for something that belongs
+to the computer and not to him; those never sync.
+
 Falls back to memory, so a game still plays through a session when storage is
 blocked. `store.ok` is what the panel's footer warning keys off.
 

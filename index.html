@@ -6,6 +6,10 @@
 <title>Learning Games</title>
 <meta name="description" content="A small collection of learning games.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127917;</text></svg>">
+<script src="shared/storage.js"></script>
+<script src="shared/kit.js"></script>
+<script src="shared/grownups.js"></script>
+<link rel="stylesheet" href="shared/kit.css">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap');
 
@@ -15,6 +19,13 @@
   --ink:#16323F;
   --muted:#5A7585;
   --paper:#F3F8FB;
+  --kit-font:var(--body);
+  --kit-ink:var(--ink);
+  --kit-muted:var(--muted);
+  --kit-paper:#fff;
+  --kit-line:var(--ink);
+  --kit-accent:#0F5C8C;
+  --kit-focus:#FFC247;
 }
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -132,6 +143,62 @@ footer{
 }
 footer p{margin:0 auto;max-width:52ch}
 
+/* who's playing */
+[hidden]{display:none !important}
+button{font-family:inherit;touch-action:manipulation}
+button:focus-visible,.fam input:focus-visible{outline:4px solid #FFC247;outline-offset:3px}
+.who{
+  display:inline-flex;align-items:center;gap:.5em;margin-top:18px;
+  font-weight:800;font-size:18px;color:var(--ink);
+  background:#fff;border:2px solid rgba(22,50,63,.16);border-radius:999px;
+  padding:.4em 1em .4em .7em;cursor:pointer;
+}
+.who .face{font-size:1.5em;line-height:1}
+.who small{font-size:14px;font-weight:700;color:var(--muted)}
+.picker{
+  position:fixed;inset:0;z-index:500;overflow:auto;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(20px,5vh,44px);padding:24px;background:#DCEEF7;
+}
+.picker h2{font-family:var(--display);font-size:clamp(30px,7vw,52px);margin:0;text-align:center}
+.picker div{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(16px,4vw,32px)}
+.picker div button{
+  display:flex;flex-direction:column;align-items:center;gap:.25em;
+  min-width:clamp(140px,32vw,240px);padding:.7em .8em;
+  font-family:var(--display);font-weight:600;font-size:clamp(24px,5vw,36px);color:var(--ink);
+  background:#fff;border:3px solid rgba(22,50,63,.14);border-radius:28px;cursor:pointer;
+  box-shadow:0 10px 26px rgba(22,50,63,.12);
+}
+.picker .face{font-size:2.6em;line-height:1.1}
+.note{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;
+  margin:0 0 24px;padding:12px 18px;border-radius:16px;
+  background:#FFF4D6;border:2px solid #F0D48A;font-size:15px;
+}
+.link{
+  background:none;border:none;padding:.4em .6em;cursor:pointer;
+  font-size:inherit;font-weight:700;color:#0F5C8C;text-decoration:underline;
+}
+
+/* the family part of the grown-ups panel */
+.fam{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:.6rem 0}
+.fam input{
+  font:700 1.05rem var(--body);color:var(--ink);background:#fff;
+  border:2px solid var(--ink);border-radius:10px;padding:.45em .6em;min-width:0;
+}
+.fam .code{flex:1 1 15em;letter-spacing:.06em}
+.fam .name{flex:1 1 8em}
+.fam .btn{font-size:.95rem;padding:.5em 1em}
+.fam output{font-weight:800;font-size:1.15rem;letter-spacing:.06em;user-select:all}
+.faces{display:flex;flex-wrap:wrap;gap:4px;flex:1 1 100%}
+.faces button{
+  font-size:1.35rem;line-height:1;padding:.25em;cursor:pointer;
+  background:none;border:2px solid transparent;border-radius:10px;
+}
+.faces button[aria-pressed=true]{border-color:var(--ink);background:#E2F2F6}
+.kid + .kid{border-top:1px solid rgba(22,50,63,.14);padding-top:.6rem}
+.msg{min-height:1.4em;font-weight:700}
+
 @media (prefers-reduced-motion:reduce){
   .card{transition:none}
   .card:hover,.card:focus-visible{transform:none}
@@ -146,7 +213,13 @@ footer p{margin:0 auto;max-width:52ch}
     <h1>Learning Games</h1>
     <p>Pick a game. Each one keeps track of how it&rsquo;s going, and has a
        &ldquo;grown-ups&rdquo; panel behind a little math gate.</p>
+    <button class="who" id="who" hidden></button>
   </header>
+
+  <div class="note" id="note" role="status" hidden>
+    <span id="noteText"></span>
+    <button class="link" id="noteGo">Grown-ups</button>
+  </div>
 
   <ul class="games">
 
@@ -597,11 +670,206 @@ footer p{margin:0 auto;max-width:52ch}
   </ul>
 
   <footer>
-    <p>Progress is saved in this browser on this device, so each child should
-       stick to their own tablet or laptop.</p>
+    <p id="saving">Progress is saved in this browser on this device.</p>
+    <button class="link" id="grownups">Grown-ups</button>
   </footer>
 
 </div>
+
+<div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle" hidden>
+  <h2 id="pickerTitle">Who&rsquo;s playing?</h2>
+  <div id="pickerKids"></div>
+  <button class="link" id="pickerGrownups">Grown-ups</button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const FACES = ["🦊","🐻","🦖","🚀","🐙","🦁","🐸","🤖","🐼","🦈"];
+  let message = "";      // the last thing to tell the parent, shown in the panel
+
+  /* Names are typed in, so they only ever go in as text. */
+  function el(tag, props, ...kids){
+    const e = Object.assign(document.createElement(tag), props);
+    e.append(...kids);
+    return e;
+  }
+  const face = k => [el("span", { className:"face", textContent:k.emoji }), el("span", { textContent:k.name })];
+
+  /* ---------------- the page ---------------- */
+  let choosing = false;
+
+  function draw(){
+    const kids = Family.kids(), me = kids.find(k => k.id === Family.player());
+
+    $("#who").hidden = !me;
+    if (me) $("#who").replaceChildren(...face(me), el("small", { textContent:"Switch" }));
+
+    const wasHidden = $("#picker").hidden;
+    $("#picker").hidden = !kids.length || (!!me && !choosing);
+    document.body.style.overflow = $("#picker").hidden ? "" : "hidden";
+    if (!$("#picker").hidden){
+      const focused = document.activeElement && document.activeElement.dataset.kid;
+      $("#pickerKids").replaceChildren(...kids.map(k => {
+        const b = el("button", { onclick(){ choosing = false; Family.choose(k.id); } }, ...face(k));
+        b.dataset.kid = k.id;
+        return b;
+      }));
+      const back = focused && $('#pickerKids [data-kid="' + focused + '"]');
+      if (back) back.focus();
+      else if (wasHidden && !Grownups.isOpen()) $("#pickerKids button").focus();
+    }
+
+    const todo =
+      Family.problem() === "code" ? "The family code has changed. Put in the new one to keep progress moving between devices." :
+      Family.connected() && !kids.length ? "This device is connected. Next, add the boys’ names." :
+      kids.length && Family.oldProgress() ? "This computer has progress from before. Whose is it?" : "";
+    $("#note").hidden = !todo;
+    $("#noteText").textContent = todo;
+
+    $("#saving").textContent =
+      !Family.ok ? "Progress can’t be saved in this window." :
+      !Family.connected() ? "Progress is saved in this browser on this device." :
+      Family.problem() ? "Progress is saved on this device, and will catch up with the others later." :
+      "Progress is saved, and follows each boy to his other devices.";
+  }
+
+  /* ---------------- the panel ---------------- */
+  const WHY = {
+    code:    "That code didn’t match. Check it and try again.",
+    offline: "Couldn’t reach the sync service. Check the internet and try again.",
+    server:  "The sync service had a problem. Try again in a minute.",
+    blocked: "This window isn’t allowed to save anything. Try a normal, non-private window."
+  };
+  const why = e => WHY[e.message] || WHY.server;
+
+  /* Run something that talks to the server, then redraw with the outcome. */
+  function run(button, work, done){
+    button.disabled = true;
+    work().then(() => { message = done; }, e => { message = why(e); })
+      .then(() => { draw(); Grownups.refresh(); });
+  }
+
+  function codeForm(){
+    const input = el("input", { className:"code", placeholder:"Family code",
+      autocomplete:"off", spellcheck:false, ariaLabel:"Family code" });
+    const go = el("button", { className:"btn gu-btn", textContent:"Connect", onclick(){
+      run(go, () => Family.connect(input.value), "Connected.");
+    } });
+    input.onkeydown = e => { if (e.key === "Enter") go.click(); };
+    return el("div", { className:"fam" }, input, go);
+  }
+
+  function kidForm(kid){
+    let emoji = kid ? kid.emoji : FACES.find(f => !Family.kids().some(k => k.emoji === f)) || FACES[0];
+    const input = el("input", { className:"name", value:kid ? kid.name : "", maxLength:20,
+      placeholder:"Name", autocomplete:"off", ariaLabel:"Name" });
+    const go = el("button", { className:"btn gu-btn", textContent:kid ? "Save" : "Add", onclick(){
+      const name = input.value.trim();
+      if (!name){ input.focus(); return; }
+      run(go, () => Family.saveKid({ id:kid && kid.id, name, emoji }), name + " is saved.");
+    } });
+    input.onkeydown = e => { if (e.key === "Enter") go.click(); };
+    const faces = el("div", { className:"faces" }, ...FACES.map(f => el("button", {
+      textContent:f, ariaLabel:"Picture " + f, ariaPressed:String(f === emoji),
+      onclick(){ emoji = f; [...faces.children].forEach(b => { b.ariaPressed = String(b.textContent === f); }); }
+    })));
+    return el("div", { className:"fam kid" }, input, go, faces);
+  }
+
+  function oldProgressForm(){
+    const pick = (label, id) => {
+      const b = el("button", { className:"btn gu-btn", textContent:label, onclick(){
+        run(b, () => Family.giveOldProgress(id), id ? "Done. It’s " + label + "’s now." : "OK, it’s been left out.");
+      } });
+      return b;
+    };
+    return el("div", { className:"fam" },
+      ...Family.kids().map(k => pick(k.name, k.id)), pick("Neither", null));
+  }
+
+  function shareNode(){
+    const link = location.origin + location.pathname + "#code=" + encodeURIComponent(Family.code());
+    const copy = el("button", { className:"btn gu-btn", textContent:"Copy setup link", onclick(){
+      navigator.clipboard.writeText(link).then(
+        () => { copy.textContent = "Copied"; }, () => { copy.textContent = "Couldn’t copy"; });
+    } });
+    return el("div", {},
+      el("p", { textContent:"Open the setup link once in the browser the boys use on the other computer, or type this code there. Anyone with it can see and change their progress, so only share it with family." }),
+      el("div", { className:"fam" }, el("output", { textContent:Family.code() }), copy));
+  }
+
+  function panelConfig(){
+    const kids = Family.kids(), sections = [];
+    if (message) sections.push({ node:el("p", { className:"msg", textContent:message }) });
+
+    if (!Family.connected()){
+      sections.push({ title:"Family code", node:codeForm() });
+      return {
+        title:"Same progress on every device",
+        intro:"Put in your family code once on each device. After that the boys just tap their name, and each one’s progress follows him.",
+        sections, closeLabel:"Back to the games", onClose:closed
+      };
+    }
+
+    if (Family.problem() === "code") sections.push({ title:"The code has changed", node:codeForm() });
+    if (kids.length && Family.oldProgress()) sections.push({ title:"Whose progress is this?",
+      node:el("div", {},
+        el("p", { textContent:"There’s progress on this computer from before it was connected. Pick who it belongs to. Any game he already has progress in stays as it is." }),
+        oldProgressForm()) });
+    sections.push({ title:"Who plays", node:el("div", {}, ...kids.map(kidForm), kidForm()) });
+    sections.push({ title:"Set up another device", node:shareNode() });
+
+    const waiting = Family.waiting();
+    sections.push({ title:"Saving", node:el("p", { textContent:
+      "Last matched up with the other devices " + new Date(Family.lastSync()).toLocaleString([], { dateStyle:"medium", timeStyle:"short" }) + "." +
+      (waiting ? " There’s newer progress here that hasn’t been sent yet." : "") +
+      " If he plays in two places without internet, the place he played last is the one that counts." }) });
+
+    return {
+      title:"The boys’ devices",
+      intro:"How each boy is doing is in the grown-ups panel inside each game. This page is about whose progress is whose.",
+      sections, closeLabel:"Back to the games", onClose:closed,
+      reset:{
+        label:"Disconnect this device",
+        confirm:(waiting ? "Some progress on this device hasn’t been sent yet and will be lost. " : "") +
+          "Take both boys’ progress off this device? It stays safe on the others.",
+        run(){ Family.disconnect(); closed(); }
+      }
+    };
+  }
+  const closed = () => { message = ""; draw(); };
+  const openPanel = () => Grownups.open(panelConfig);
+
+  /* ---------------- wiring ---------------- */
+  $("#grownups").onclick = $("#noteGo").onclick = $("#pickerGrownups").onclick = openPanel;
+  $("#who").onclick = () => { choosing = true; draw(); };
+  Family.onChange(draw);
+
+  /* A setup link: …/#code=XXXX. The part after # never leaves the browser, and
+     it's taken out of the address bar straight away. */
+  function setupLink(){
+    const m = /^#code=(.+)$/.exec(location.hash);
+    if (!m) return;
+    history.replaceState(null, "", location.pathname + location.search);
+    let code = m[1];
+    try { code = decodeURIComponent(code); } catch (e) {}
+    if (Family.connected() && Family.sameCode(code, Family.code())) return;
+    if (Family.connected() && !confirm("This device already has a family code. Change it to the one in this link?")) return;
+    Family.connect(code).then(
+      () => { message = "This device is connected."; },
+      e => { message = why(e); }
+    ).then(() => { draw(); openPanel(); });
+  }
+  window.addEventListener("hashchange", setupLink);
+
+  /* One boy, or this tab's pick already made: nothing to ask. */
+  if (Family.kids().length === 1) Family.choose(Family.kids()[0].id);
+  draw();
+  setupLink();
+})();
+</script>
 
 </body>
 </html>

@@ -516,6 +516,11 @@
 
   const persist = Kit.debounce(() => store.set(KEY, S), 350);
 
+  /* What the keyboard can do is a fact about this computer, so it's kept apart
+     from his progress, which follows him to other ones. */
+  const KEYBOARD = "device:mechpilot-keyboard";
+  function setRollover(v){ S.rollover = v; store.set(KEYBOARD, { rollover:v }); persist(); }
+
   function applySettings(){
     Kit.sound.enabled = S.sound;
     Kit.speech.enabled = false;            // this game has no voice
@@ -1040,9 +1045,9 @@
            If he's clearly trying (five or more down) and eight never register,
            switch to the fallback and remember it. */
         if (S.powerMode === "auto" && S.rollover === null){
-          if (reached8){ S.rollover = true; persist(); }
+          if (reached8) setRollover(true);
           else if (firstAt && now - firstAt > 7000 && max8 >= 5){
-            S.rollover = false; persist();
+            setRollover(false);
             need = ["f","j"," "];
             $("#pText").textContent = "This keyboard can't feel all eight at once — no problem! Hold F, J and the space bar instead.";
           }
@@ -1670,6 +1675,8 @@
     const saved = await store.get(KEY);
     S = saved && saved.keys ? Object.assign(freshState(), saved) : freshState();
     S.streak = Object.assign({ days:0, lastDay:"" }, S.streak);
+    const keyboard = await store.get(KEYBOARD);
+    S.rollover = keyboard ? keyboard.rollover : null;
     applySettings();
     S.sessions = (S.sessions || 0) + 1;
     sessionStart = Date.now();
