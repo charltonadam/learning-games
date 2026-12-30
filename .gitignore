@@ -1,5 +1,5 @@
 .idea/*
 .junie*
 _sync/node_modules/
-_sync/.wrangler/
 _sync/.dev.vars
+.wrangler/

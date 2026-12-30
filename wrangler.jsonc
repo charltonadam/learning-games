@@ -1,0 +1,11 @@
+{
+  // Publishes the games to learning-games.adamcharlton.dev. Cloudflare runs
+  // `npx wrangler deploy` on every push to main; .assetsignore says which files go.
+  // The progress-sync Worker is separate: see _sync/README.md.
+  "name": "learning-games",
+  "compatibility_date": "2026-10-01",
+  "routes": [{ "pattern": "learning-games.adamcharlton.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": { "directory": "." }
+}

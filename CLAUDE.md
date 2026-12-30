@@ -62,6 +62,13 @@ Careful when clearing a game's saved progress (on a device with no family code):
 clearing `localStorage` then reloading restores it. Navigate to another page of the same
 origin first, clear there, then navigate back.
 
+## Publishing
+
+Pushing to `main` updates both copies of the site: GitHub Pages, and
+`learning-games.adamcharlton.dev` through Cloudflare Workers Builds (`wrangler.jsonc`). Only what
+`.assetsignore` lets through goes to the second one, so a new top-level folder the games need has
+to be added there. The sync Worker in `_sync/` is not part of this; deploy it by hand.
+
 ## Persistence
 
 Games talk to `Kit.store` (`get` parses JSON, `set` stringifies, `del`), which falls back to

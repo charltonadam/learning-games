@@ -1,0 +1,7 @@
+# Publish only the games. Anything new at the top level stays private
+# unless it's added here.
+/*
+!/index.html
+!/shared
+!/games
+/games/_template
