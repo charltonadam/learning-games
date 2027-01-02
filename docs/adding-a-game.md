@@ -68,6 +68,9 @@ Kit.hush()                  // cancel mid-sentence
   utterance — when `Kit.speech.enabled` is false, so anything chaining on
   `onend` to read a long text sentence by sentence **must stop on `null`**.
 - `opts` is `{onend, onboundary, onerror}`.
+- `say` uses the device's voice unless the game loads `shared/voice/clips.js` after
+  `kit.js`. Then any line the clips fully cover plays from them instead. Making
+  clips for a new game's words: `_voice/README.md`.
 - `AudioContext` needs a user gesture, so call `Kit.audio()` from the first tap
   and from the keydown handler. Both fail silently otherwise.
 

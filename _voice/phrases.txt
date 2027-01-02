@@ -1,0 +1,43 @@
+# What the games say besides single words. One clip per line.
+#   ends in ...     a word follows it ("Find..." + "van")
+#   word/sounds/    say that word this way, in Kokoro's sound alphabet
+# Kit.say uses the longest lines that fit, so keep things that are always said
+# together on one line: it sounds more natural than joining clips.
+
+# both reading games
+That one says...
+This one says...
+That's a...
+That's an...
+Find...
+Try again.
+
+# word-train
+This one is...
+Read the word. Find its picture.
+What's this picture? Find its word.
+You got it!
+That's it!
+Nice reading!
+All aboard! Here it goes.
+Now the words all start the same. Read all the way to the/ði/ end!
+Now only the middle sound changes.
+Now any letter might change. Check every letter, like a detective.
+Longer words are coming aboard! Sound out every letter.
+The long words look alike now. Read every letter.
+Those were tricky. Let's do some easier ones for a while.
+Those were tricky. For a while, it's just the/ði/ end that changes.
+Those were tricky. For a while, only the middle changes.
+The long ones were tricky. Let's do short words for a while.
+Those were tricky. Let's do easier long words for a while.
+
+# sight-speedway
+This is...
+Read it. Find the picture.
+Find the word for the picture.
+New word!
+Say it with me.
+You read/ɹˈɛd/ it so fast.
+It gets a car in your garage!
+It's back on the track!
+You finished the race!

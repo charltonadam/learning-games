@@ -21,6 +21,7 @@ Shared (`shared/`, load in this order):
 |---|---|
 | `storage.js` | `window.storage` — a promise-based `get`/`set`/`delete` over `localStorage`, prefixed `learning-games:`, no-ops safely when storage is blocked — and `window.Family`: whose save it is, and syncing it between devices |
 | `kit.js` | `window.Kit` — `store` (JSON + in-memory fallback), `ri`/`pick`/`shuffle`, `debounce`, `audio`/`tone`, `say` (optional 4th arg `{onend, onboundary, onerror}`, returns the utterance) and `hush`, and the `sound`/`speech` enable flags |
+| `voice/` | the spoken clips and `clips.js`, which lists them. Generated, so don't edit; only a game that loads `clips.js` (after `kit.js`) uses them |
 | `grownups.js` | `window.Grownups` — the math gate and the whole grown-ups panel |
 | `kit.css` | the panel's chrome, every class prefixed `gu-`, themed by `--kit-*` vars |
 
@@ -237,7 +238,11 @@ edu-jargon. Kid-facing text is short, concrete and never scolds ("It was 7. Try 
   SVG data URI in `<link rel="icon">`.
 - Fonts: the menu and deep-dive `@import` Fredoka + Nunito; letter-train and coin-shop use a
   system stack. Either is fine, but pick one per game and stay with it.
-- Sound is `Kit.tone()` (WebAudio oscillators, never audio files) and speech is `Kit.say()`.
+- Sound effects are `Kit.tone()` (WebAudio oscillators, never audio files) and speech is `Kit.say()`.
+- word-train and sight-speedway speak with clips made by `_voice/make.py`; the other games use the
+  device's voice. **After changing a word list or anything those two say, run
+  `_voice/.cache/venv/Scripts/python _voice/make.py`** (new phrases go in `_voice/phrases.txt`
+  first), or that line drops back to the device's voice. `_voice/README.md` covers fixing a word.
   Both fail silently. `AudioContext` needs a user gesture, so call `Kit.audio()` on the first tap.
 - Every game ends with `@media (prefers-reduced-motion:reduce){*{animation:none!important;
   transition:none!important;}}` for its own animations; `kit.css` covers the panel.

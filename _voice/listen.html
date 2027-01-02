@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check the voice clips</title>
+<style>
+  body{font:17px/1.5 system-ui,sans-serif;max-width:960px;margin:0 auto;padding:20px 16px 90px;color:#1f2233;background:#f7f6f2;}
+  h1{font-size:1.6rem;margin:0 0 .2em;} h2{font-size:1.15rem;margin:1.4em 0 .4em;} p{margin:.3em 0 .8em;}
+  button{font:inherit;cursor:pointer;border:1px solid #b9bccb;background:#fff;color:inherit;border-radius:8px;padding:5px 12px;}
+  button:focus-visible{outline:3px solid #2f5fd0;outline-offset:2px;}
+  .list{display:flex;flex-wrap:wrap;gap:7px;}
+  .list button.on{background:#dbe5ff;border-color:#2f5fd0;}
+  .list button.bad{background:#ffdcd6;border-color:#c0392b;}
+  #foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #b9bccb;padding:10px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  #bad{user-select:all;}
+</style>
+</head>
+<body>
+<h1>Check the voice clips</h1>
+<p>Click a word to hear it. Press <b>B</b> (or the button below) to mark the last one you heard as bad. Play all goes through the words in order.</p>
+<h2>Words</h2><div class="list" id="words"></div>
+<h2>Phrases</h2><div class="list" id="phrases"></div>
+<div id="foot">
+  <button id="all">&#9654; Play all words</button>
+  <button id="mark">Mark as bad</button>
+  <span>Bad: <b id="bad">none</b></span>
+</div>
+<script src="../shared/storage.js"></script>
+<script src="../shared/kit.js"></script>
+<script src="../shared/voice/clips.js"></script>
+<script>
+(function(){
+  var $ = function(s){ return document.querySelector(s); };
+  var last = null, run = 0;
+  Object.keys(VoiceClips).forEach(function(k){
+    var b = document.createElement("button");
+    b.textContent = k; b.dataset.k = k;
+    $(k.indexOf(" ") > 0 || VoiceClips[k][2] ? "#phrases" : "#words").appendChild(b);
+  });
+  function hear(b, then){
+    if (last) last.classList.remove("on");
+    last = b; b.classList.add("on"); b.scrollIntoView({ block:"nearest" });
+    Kit.say(b.dataset.k + ".", 0.9, 1, { onend: then });
+  }
+  function stop(){ run++; Kit.hush(); $("#all").innerHTML = "&#9654; Play all words"; }
+  document.querySelectorAll(".list").forEach(function(l){
+    l.onclick = function(e){ var b = e.target.closest("button"); if (b){ stop(); hear(b); } };
+  });
+  $("#all").onclick = function(){
+    if (this.textContent === "Stop") return stop();
+    this.textContent = "Stop";
+    var mine = ++run, list = [].slice.call($("#words").children);
+    var at = last && last.parentNode.id === "words" ? list.indexOf(last) : 0;
+    (function next(i){
+      if (mine !== run) return;
+      if (i >= list.length) return stop();
+      hear(list[i], function(){ setTimeout(function(){ next(i + 1); }, 450); });
+    })(at);
+  };
+  function mark(){
+    if (!last) return;
+    last.classList.toggle("bad");
+    $("#bad").textContent = [].map.call(document.querySelectorAll(".bad"), function(b){ return b.dataset.k; }).join(", ") || "none";
+  }
+  $("#mark").onclick = mark;
+  document.addEventListener("keydown", function(e){ if (e.key === "b" || e.key === "B") mark(); });
+})();
+</script>
+</body>
+</html>

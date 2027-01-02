@@ -51,13 +51,13 @@
     };
   }
 
-  /* ---- sound: oscillators only, no audio files ---- */
+  /* ---- sound effects: oscillators only, no audio files ---- */
   var actx = null;
   function audio(){
     /* Browsers want a user gesture before this works — call it from a tap. */
     try{
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === "suspended") actx.resume();
+      if (actx.state === "suspended" || actx.state === "interrupted") actx.resume();
       return actx;
     }catch(e){ return null; }
   }
@@ -85,11 +85,94 @@
   }
   try{ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }catch(e){}
 
-  /* opts is optional: {onend, onboundary, onerror}. Returns the utterance, or
+  /* Clips: a game that loads shared/voice/clips.js gets those recordings instead
+     of the device's voice, for any line they cover completely. They're made by
+     _voice/make.py. */
+  var CLIP_DIR = "";
+  try{ CLIP_DIR = new URL("voice/", document.currentScript.src).href; }catch(e){}
+  var clipCache = {}, clipOrder = [], playing = null;
+
+  /* Must match key_of in _voice/make.py. */
+  function clipKey(text){
+    return text.toLowerCase().replace(/\u2019/g, "'").replace(/[^a-z' ]/g, " ").trim().replace(/ +/g, " ");
+  }
+
+  /* The clips that make up a line, longest first, or null if any of it isn't
+     covered. Two clips only run together when the first was made to lead into a
+     word ("Find..."), so a sentence is never pieced together word by word. */
+  function findClips(text){
+    var all = window.VoiceClips;
+    if (!all || /[^A-Za-z\s.,!?:;'\u2019"\u2014\u2013-]/.test(text)) return null;
+    var bits = text.match(/[A-Za-z'\u2019]+[^A-Za-z'\u2019]*/g) || [], out = [], i = 0, n, key;
+    while (i < bits.length){
+      for (n = bits.length; n > i; n--){
+        key = clipKey(bits.slice(i, n).join(""));
+        if (Object.prototype.hasOwnProperty.call(all, key)) break;
+      }
+      if (n === i) return null;
+      var stop = /[.!?]/.test(bits[n - 1]), c = all[key];
+      if (n < bits.length && !stop && !c[2]) return null;
+      out.push({ url: CLIP_DIR + c[0] + "?v=" + c[1], gap: stop ? 0.22 : 0.02 });
+      i = n;
+    }
+    return out.length ? out : null;
+  }
+
+  function loadClip(url, a){
+    if (!clipCache[url]){
+      clipCache[url] = fetch(url)
+        .then(function(r){ if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(function(data){ return new Promise(function(yes, no){ a.decodeAudioData(data, yes, no); }); });
+      clipCache[url].catch(function(){ delete clipCache[url]; });
+      clipOrder.push(url);
+      /* Decoded sound is ~30x bigger than the file, so only keep the last few. */
+      if (clipOrder.length > 60) delete clipCache[clipOrder.shift()];
+    }
+    return clipCache[url];
+  }
+
+  function playClips(clips, orElse, onend){
+    var a = audio(); if (!a) return orElse();
+    /* Or an iPad with its mute switch on plays these silently. */
+    try{ navigator.audioSession.type = "playback"; }catch(e){}
+    var me = playing = { nodes: [] };
+    var late = new Promise(function(yes, no){ setTimeout(no, 2000); });
+    Promise.race([Promise.all(clips.map(function(c){ return loadClip(c.url, a); })), late]).then(function(bufs){
+      if (playing !== me) return;
+      var t = a.currentTime + 0.02;
+      bufs.forEach(function(b, i){
+        var s = a.createBufferSource();
+        s.buffer = b; s.connect(a.destination); s.start(t);
+        t += b.duration + clips[i].gap;
+        me.nodes.push(s);
+      });
+      me.nodes[me.nodes.length - 1].onended = function(){
+        if (playing !== me) return;
+        playing = null;
+        if (onend) onend();
+      };
+    }).catch(function(){
+      /* Offline, too slow, or opened straight off the disk. Forget the clips, so a
+         stuck download gets a fresh try next time. */
+      clips.forEach(function(c){ delete clipCache[c.url]; });
+      if (playing === me){ playing = null; orElse(); }
+    });
+    return me;
+  }
+
+  /* opts is optional: {onend, onboundary, onerror}. Returns something truthy, or
      null if nothing was spoken — a game reading a long text sentence by
-     sentence chains on onend and must stop when it gets null back. */
+     sentence chains on onend and must stop when it gets null back. Clips have
+     their own pace, so rate and pitch only reach the device's voice. */
   function say(text, rate, pitch, opts){
+    hush();
     if (!Kit.speech.enabled) return null;
+    var clips = opts && opts.onboundary ? null : findClips(text);
+    if (!clips) return sayBuiltIn(text, rate, pitch, opts);
+    return playClips(clips, function(){ return sayBuiltIn(text, rate, pitch, opts); }, opts && opts.onend);
+  }
+
+  function sayBuiltIn(text, rate, pitch, opts){
     try{
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(text);
@@ -107,7 +190,11 @@
   }
 
   /* Shut up mid-sentence — leaving a screen, or the grown-ups panel opening. */
-  function hush(){ try{ speechSynthesis.cancel(); }catch(e){} }
+  function hush(){
+    try{ speechSynthesis.cancel(); }catch(e){}
+    var was = playing; playing = null;
+    if (was) was.nodes.forEach(function(n){ try{ n.stop(); }catch(e){} });
+  }
 
   var Kit = {
     store: store,
